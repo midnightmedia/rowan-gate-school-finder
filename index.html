@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://ivitthiweebimcrafhst.supabase.co https://tiles.openfreemap.org; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowan Gate Outreach · School Finder</title>
+<meta name="theme-color" content="#1e4636">
+<meta name="robots" content="noindex, nofollow">
+<script src="js/config.js"></script>
+<script src="js/boot.js"></script>
+<link rel="icon" href="brand/app-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <picture>
+      <source media="(max-width: 820px)" srcset="brand/app-mark-header.svg">
+      <img src="brand/app-logo.svg" alt="Rowan Gate Outreach Service" class="brand-logo">
+    </picture>
+    <span class="brand-rule" aria-hidden="true"></span>
+    <h1>School finder</h1>
+  </div>
+  <div class="actions">
+    <div class="segmented" role="group" aria-label="View">
+      <button type="button" data-view="map" aria-pressed="true">Map</button>
+      <button type="button" data-view="table" aria-pressed="false">Table</button>
+      <button type="button" data-view="overview" aria-pressed="false">Overview</button>
+    </div>
+    <button type="button" class="btn online-only admin-only hide-narrow" id="people-btn">People</button>
+    <button type="button" class="btn export-only hide-narrow-online" id="export-btn" title="Every school with your details filled in. Fill in the blanks and import it back.">Download<span class="wide"> Excel</span></button>
+    <button type="button" class="btn btn-primary admin-only hide-narrow-online" id="import-btn">Import<span class="wide"> spreadsheet</span></button>
+    <input type="file" id="file-input" accept=".xlsx,.xls,.xlsm,.csv,.ods" hidden>
+    <button type="button" class="btn online-only account" id="account-btn" aria-label="Your account"></button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" aria-label="Find a school">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input type="search" id="search" placeholder="School, village, postcode or person" autocomplete="off" spellcheck="false" aria-label="Search schools">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div class="filters">
+      <label class="select">
+        <span>Outreach teacher</span>
+        <select id="teacher-filter"></select>
+      </label>
+      <label class="select">
+        <span>Sort by</span>
+        <select id="sort">
+          <option value="name">Name A–Z</option>
+          <option value="distance">Nearest to Rowan Gate</option>
+          <option value="pupils">Most pupils</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" role="group" aria-label="Quick filters">
+      <button type="button" class="chip" id="chip-mine" aria-pressed="false" hidden>My schools</button>
+      <button type="button" class="chip" id="chip-quiet" aria-pressed="false">Not contacted</button>
+      <button type="button" class="chip" id="chip-stale" aria-pressed="false" hidden>Details to check</button>
+      <button type="button" class="chip" id="chip-send" aria-pressed="false" title="Has a SEN unit or resource base">SEN unit</button>
+      <button type="button" class="chip" id="chip-nosenco" aria-pressed="false">No SENCo email</button>
+    </div>
+    <button type="button" class="due-banner" id="due" hidden></button>
+    <div class="count-row">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button type="button" class="link" id="email-btn" hidden>Email SENCos</button>
+    </div>
+    <ul class="results" id="results"></ul>
+    <footer class="sidebar-foot">
+      <p id="save-note">What you add stays in this browser on this computer. Use <strong>Download Excel</strong> to keep a backup.</p>
+      <p id="provenance"></p>
+    </footer>
+  </aside>
+
+  <section class="stage">
+    <div id="map-view" class="map-view">
+      <div id="map" aria-label="Map of primary schools in North Northamptonshire"></div>
+      <button type="button" class="btn map-reset" id="reset-view">Show whole area</button>
+      <div class="legend" id="legend"></div>
+      <p class="map-notice" id="map-notice" hidden></p>
+    </div>
+    <div id="table-view" class="table-view" hidden>
+      <table>
+        <thead><tr id="table-head"></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div id="overview-view" class="overview" hidden></div>
+    <div class="tray" id="tray" hidden></div>
+    <aside class="panel" id="panel" aria-label="School details" hidden></aside>
+  </section>
+</main>
+
+<dialog id="import-dialog" aria-labelledby="import-title"></dialog>
+<dialog id="account-dialog" aria-labelledby="account-title"></dialog>
+<dialog id="people-dialog" aria-labelledby="people-title"></dialog>
+<dialog id="tool-dialog" aria-labelledby="tool-title"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="dropzone" id="dropzone" hidden><p>Drop your spreadsheet to import it</p></div>
+<datalist id="teacher-names"></datalist>
+
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="vendor/sheetjs/xlsx.full.min.js"></script>
+<script src="data/schools.js"></script>
+<script src="data/boundary.js"></script>
+<script src="js/core.js"></script>
+<script src="js/online.js"></script>
+<script src="js/map.js"></script>
+<script src="js/spreadsheet.js"></script>
+<script src="js/visits.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/overview.js"></script>
+<script src="js/app.js"></script>
+<script src="js/account.js"></script>
+</body>
+</html>
